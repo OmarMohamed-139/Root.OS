@@ -1,10 +1,22 @@
-const STORAGE_KEY = "root_nursery_dashboard_v3";
+const STORAGE_KEY = "root_nursery_dashboard_v4";
 const API_KEY_STORAGE = "root_nursery_gemini_api_key";
 
 const I18N = {
     ar: {
         brandName: "Root Nursery",
         brandSub: "بوابة التواصل والمتابعة",
+        loginTitle: "مرحباً بعودتك",
+        loginSubtitle: "سجّل الدخول لمتابعة تقارير الطالب والواجبات والتواصل المباشر.",
+        loginRoleLabel: "الدخول بصفتك",
+        loginNameLabel: "الاسم الكامل",
+        loginEmailLabel: "البريد الإلكتروني",
+        loginPasswordLabel: "كلمة المرور",
+        showPass: "إظهار",
+        hidePass: "إخفاء",
+        signInBtn: "تسجيل الدخول",
+        logoutBtn: "تسجيل الخروج",
+        toastLoginSuccess: "تم تسجيل الدخول بنجاح",
+        toastLogoutSuccess: "تم تسجيل الخروج",
         activeRole: "الدور الحالي",
         roleParent: "ولي الأمر",
         roleTeacher: "المعلمة",
@@ -111,6 +123,18 @@ const I18N = {
     en: {
         brandName: "Root Nursery",
         brandSub: "Parent & Teacher Portal",
+        loginTitle: "Welcome Back",
+        loginSubtitle: "Sign in to access student updates, homework, and direct communication.",
+        loginRoleLabel: "Sign in as",
+        loginNameLabel: "Full Name",
+        loginEmailLabel: "Email Address",
+        loginPasswordLabel: "Password",
+        showPass: "Show",
+        hidePass: "Hide",
+        signInBtn: "Sign In",
+        logoutBtn: "Sign Out",
+        toastLoginSuccess: "Signed in successfully",
+        toastLogoutSuccess: "Signed out",
         activeRole: "Active Role",
         roleParent: "Parent",
         roleTeacher: "Teacher",
@@ -218,6 +242,9 @@ const I18N = {
 
 function createInitialData() {
     return {
+        isAuthenticated: false,
+        userName: "",
+        userEmail: "",
         lang: "en",
         role: "parent",
         activeSection: "overview",
@@ -231,6 +258,7 @@ function createInitialData() {
 }
 
 let state = loadState();
+let selectedLoginRole = state.role || "parent";
 let isPlayingVideo = false;
 let videoTimer = null;
 let videoProgress = 0;
@@ -281,16 +309,48 @@ function showToast(message) {
     showToast._timer = setTimeout(() => box.classList.remove("show"), 2600);
 }
 
+function updateAuthView() {
+    const loginScreen = document.getElementById("loginScreen");
+    const appShell = document.getElementById("appShell");
+
+    if (state.isAuthenticated) {
+        loginScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        renderAll();
+    } else {
+        appShell.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+        applyDirectionAndLang();
+        syncLoginRoleButtons();
+    }
+}
+
+function syncLoginRoleButtons() {
+    document.querySelectorAll("[data-login-role]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.loginRole === selectedLoginRole);
+    });
+}
+
 function applyDirectionAndLang() {
     const html = document.documentElement;
     html.lang = state.lang;
     html.dir = state.lang === "ar" ? "rtl" : "ltr";
-    document.getElementById("langToggleBtn").textContent = state.lang === "ar" ? "English" : "العربية";
+
+    const nextLangText = state.lang === "ar" ? "English" : "العربية";
+    document.getElementById("langToggleBtn").textContent = nextLangText;
+    const loginLangBtn = document.getElementById("loginLangToggleBtn");
+    if (loginLangBtn) loginLangBtn.textContent = nextLangText;
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
         el.textContent = t(key);
     });
+
+    const passInput = document.getElementById("loginPasswordInput");
+    const passBtn = document.getElementById("togglePassBtn");
+    if (passInput && passBtn) {
+        passBtn.textContent = passInput.type === "password" ? t("showPass") : t("hidePass");
+    }
 
     document.getElementById("chatInput").placeholder = t("chatPlaceholder");
 }
@@ -304,6 +364,12 @@ function applyRoleState() {
 
     const badge = document.getElementById("roleBadge");
     badge.textContent = state.role === "teacher" ? t("roleTeacher") : t("roleParent");
+
+    const userBadge = document.getElementById("userDisplayBadge");
+    if (userBadge) {
+        userBadge.textContent = state.userName || state.userEmail || "";
+        userBadge.classList.toggle("hidden", !userBadge.textContent);
+    }
 
     const expandTargets = ["homeworkListCard", "attendanceTableCard"];
     expandTargets.forEach((id) => {
@@ -1118,6 +1184,55 @@ function setupVoiceRecognition() {
 }
 
 function bindEvents() {
+    // Login events
+    document.querySelectorAll("[data-login-role]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            selectedLoginRole = btn.dataset.loginRole;
+            syncLoginRoleButtons();
+        });
+    });
+
+    document.getElementById("loginLangToggleBtn").addEventListener("click", () => {
+        state.lang = state.lang === "ar" ? "en" : "ar";
+        saveState();
+        applyDirectionAndLang();
+    });
+
+    document.getElementById("togglePassBtn").addEventListener("click", () => {
+        const input = document.getElementById("loginPasswordInput");
+        input.type = input.type === "password" ? "text" : "password";
+        document.getElementById("togglePassBtn").textContent =
+            input.type === "password" ? t("showPass") : t("hidePass");
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("loginNameInput").value.trim();
+        const email = document.getElementById("loginEmailInput").value.trim();
+        const password = document.getElementById("loginPasswordInput").value.trim();
+        if (!name || !email || !password) return;
+
+        state.isAuthenticated = true;
+        state.userName = name;
+        state.userEmail = email;
+        state.role = selectedLoginRole;
+        saveState();
+
+        e.target.reset();
+        updateAuthView();
+        showToast(t("toastLoginSuccess"));
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        state.isAuthenticated = false;
+        isPlayingVideo = false;
+        clearInterval(videoTimer);
+        saveState();
+        updateAuthView();
+        showToast(t("toastLogoutSuccess"));
+    });
+
+    // Dashboard events
     document.getElementById("langToggleBtn").addEventListener("click", () => {
         state.lang = state.lang === "ar" ? "en" : "ar";
         saveState();
@@ -1155,7 +1270,14 @@ function bindEvents() {
     });
 
     document.getElementById("resetDemoBtn").addEventListener("click", () => {
-        state = createInitialData();
+        const keepAuth = {
+            isAuthenticated: state.isAuthenticated,
+            userName: state.userName,
+            userEmail: state.userEmail,
+            lang: state.lang,
+            role: state.role
+        };
+        state = { ...createInitialData(), ...keepAuth };
         isPlayingVideo = false;
         videoProgress = 0;
         clearInterval(videoTimer);
@@ -1261,8 +1383,8 @@ function bindEvents() {
         student.notes.push({
             id: `n_${Date.now()}`,
             authorRole: state.role,
-            authorNameAr: state.role === "teacher" ? student.teacherAr || "" : student.parentAr || "",
-            authorNameEn: state.role === "teacher" ? student.teacherEn || "" : student.parentEn || "",
+            authorNameAr: state.userName || "",
+            authorNameEn: state.userName || "",
             category,
             date: new Date().toISOString().slice(0, 10),
             textAr: text,
@@ -1390,5 +1512,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
     bindEvents();
     setupVoiceRecognition();
-    renderAll();
+    updateAuthView();
 });

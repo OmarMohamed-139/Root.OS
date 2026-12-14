@@ -14,7 +14,63 @@
 </head>
 
 <body>
-    <div class="app-shell">
+    <!-- Login Screen -->
+    <div class="login-wrapper" id="loginScreen">
+        <div class="login-card">
+            <div class="login-top-bar">
+                <div class="login-brand">
+                    <div class="brand-mark" aria-hidden="true">R</div>
+                    <div>
+                        <div class="login-brand-name" data-i18n="brandName">Root Nursery</div>
+                        <div class="login-brand-sub" data-i18n="brandSub">Parent &amp; Teacher Portal</div>
+                    </div>
+                </div>
+                <button type="button" class="lang-btn" id="loginLangToggleBtn">العربية</button>
+            </div>
+
+            <div class="login-header">
+                <h1 class="login-title" data-i18n="loginTitle">Welcome Back</h1>
+                <p class="login-desc" data-i18n="loginSubtitle">Sign in to access student updates, homework, and direct
+                    communication.</p>
+            </div>
+
+            <form id="loginForm" class="form-stack">
+                <div class="field">
+                    <span class="field-label" data-i18n="loginRoleLabel">Sign in as</span>
+                    <div class="login-role-switch" role="group" aria-label="Login Role">
+                        <button type="button" class="login-role-btn active" data-login-role="parent"
+                            data-i18n="roleParent">Parent</button>
+                        <button type="button" class="login-role-btn" data-login-role="teacher"
+                            data-i18n="roleTeacher">Teacher</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="loginNameInput" data-i18n="loginNameLabel">Full Name</label>
+                    <input type="text" id="loginNameInput" class="text-input" required />
+                </div>
+
+                <div class="field">
+                    <label for="loginEmailInput" data-i18n="loginEmailLabel">Email Address</label>
+                    <input type="email" id="loginEmailInput" class="text-input" required />
+                </div>
+
+                <div class="field">
+                    <label for="loginPasswordInput" data-i18n="loginPasswordLabel">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="loginPasswordInput" class="text-input" required />
+                        <button type="button" class="toggle-pass-btn" id="togglePassBtn"
+                            data-i18n="showPass">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn login-submit-btn" data-i18n="signInBtn">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard App -->
+    <div class="app-shell hidden" id="appShell">
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="brand-box">
@@ -58,9 +114,11 @@
                     Assistant</button>
             </nav>
 
-            <div class="sidebar-footer">
-                <button type="button" class="secondary-btn full-width" id="resetDemoBtn" data-i18n="resetData">Reset
+            <div class="sidebar-footer form-stack">
+                <button type="button" class="secondary-btn full-width" id="resetDemoBtn" data-i18n="resetData">Clear
                     Data</button>
+                <button type="button" class="secondary-btn full-width" id="logoutBtn" data-i18n="logoutBtn">Sign
+                    Out</button>
             </div>
         </aside>
 
@@ -76,6 +134,7 @@
                 </div>
 
                 <div class="topbar-end">
+                    <span class="role-badge" id="userDisplayBadge"></span>
                     <span class="role-badge" id="roleBadge"></span>
                     <button type="button" class="lang-btn" id="langToggleBtn">العربية</button>
                 </div>
@@ -421,8 +480,8 @@
                         <div class="card">
                             <h2 class="card-title" data-i18n="voiceGuideTitle">Quick Voice &amp; Text Command Examples
                             </h2>
-                            <p class="card-sub" data-i18n="voiceGuideDesc">Teachers and parents can use sample prompts
-                                to log updates or ask questions immediately:</p>
+                            <p class="card-sub" data-i18n="voiceGuideDesc">Use these command patterns to log records or
+                                check student updates:</p>
                             <div class="prompt-examples" id="promptExamplesList"></div>
 
                             <div class="divider-top form-stack">

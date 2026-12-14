@@ -983,3 +983,139 @@ body.role-parent .teacher-only-box {
         padding: 18px 16px 32px;
     }
 }
+
+/* Utility */
+.hidden {
+    display: none !important;
+}
+
+/* Elegant Login Screen */
+.login-wrapper {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at top right, #1e3f6e 0%, var(--navy-900) 58%, #071426 100%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background-color: var(--bg-surface);
+    border-radius: 18px;
+    padding: 32px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 60px rgba(7, 20, 38, 0.45);
+}
+
+.login-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-brand-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy-900);
+}
+
+.login-brand-sub {
+    font-size: 12px;
+    color: var(--slate-muted);
+}
+
+.login-header {
+    margin: 20px 0;
+}
+
+.login-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy-900);
+}
+
+.login-desc {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--slate-muted);
+}
+
+.field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy-900);
+}
+
+.login-role-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background-color: var(--bg-subtle);
+    padding: 5px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+}
+
+.login-role-btn {
+    border: none;
+    background: transparent;
+    color: var(--slate-accent);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.login-role-btn.active {
+    background-color: var(--navy-900);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(11, 31, 58, 0.18);
+}
+
+.password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrap .text-input {
+    padding-inline-end: 64px;
+}
+
+.toggle-pass-btn {
+    position: absolute;
+    inset-inline-end: 10px;
+    border: none;
+    background: transparent;
+    color: var(--champagne-accent);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.toggle-pass-btn:hover {
+    color: var(--navy-900);
+}
+
+.login-submit-btn {
+    margin-top: 6px;
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+}
