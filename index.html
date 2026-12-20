@@ -13,8 +13,12 @@
     <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body>
-    <!-- Login Screen -->
+<body class="theme-3d">
+    <!-- 3D scene backdrop shared by login and dashboard -->
+    <div class="scene3d-floor" aria-hidden="true"></div>
+    <div class="scene3d-spot" aria-hidden="true"></div>
+
+    <!-- Login / Sign Up / Password Recovery Screen -->
     <div class="login-wrapper" id="loginScreen">
         <div class="login-card">
             <div class="login-top-bar">
@@ -29,25 +33,24 @@
             </div>
 
             <div class="login-header">
-                <h1 class="login-title" data-i18n="loginTitle">Welcome Back</h1>
-                <p class="login-desc" data-i18n="loginSubtitle">Sign in to access student updates, homework, and direct
-                    communication.</p>
+                <h1 class="login-title" id="loginTitleText" data-i18n="loginTitle">Welcome Back</h1>
+                <p class="login-desc" id="loginSubtitleText" data-i18n="loginSubtitle">Sign in to access student
+                    updates, homework, and direct communication.</p>
             </div>
 
-            <form id="loginForm" class="form-stack">
-                <div class="field">
-                    <span class="field-label" data-i18n="loginRoleLabel">Sign in as</span>
-                    <div class="login-role-switch" role="group" aria-label="Login Role">
-                        <button type="button" class="login-role-btn active" data-login-role="parent"
-                            data-i18n="roleParent">Parent</button>
-                        <button type="button" class="login-role-btn" data-login-role="teacher"
-                            data-i18n="roleTeacher">Teacher</button>
-                    </div>
-                </div>
+            <div class="login-role-switch" id="authModeSwitch" style="margin-bottom: 16px;" role="group"
+                aria-label="Auth Mode">
+                <button type="button" class="login-role-btn active" id="modeSignInBtn" data-auth-mode="signin"
+                    data-i18n="signInTab">Sign In</button>
+                <button type="button" class="login-role-btn" id="modeSignUpBtn" data-auth-mode="signup"
+                    data-i18n="signUpTab">Create Account</button>
+            </div>
 
-                <div class="field">
+            <!-- Sign In & Sign Up Form -->
+            <form id="loginForm" class="form-stack">
+                <div class="field" id="signupNameField">
                     <label for="loginNameInput" data-i18n="loginNameLabel">Full Name</label>
-                    <input type="text" id="loginNameInput" class="text-input" required />
+                    <input type="text" id="loginNameInput" class="text-input" />
                 </div>
 
                 <div class="field">
@@ -58,13 +61,49 @@
                 <div class="field">
                     <label for="loginPasswordInput" data-i18n="loginPasswordLabel">Password</label>
                     <div class="password-wrap">
-                        <input type="password" id="loginPasswordInput" class="text-input" required />
+                        <input type="password" id="loginPasswordInput" class="text-input" minlength="6" required />
                         <button type="button" class="toggle-pass-btn" id="togglePassBtn"
                             data-i18n="showPass">Show</button>
                     </div>
                 </div>
 
-                <button type="submit" class="primary-btn login-submit-btn" data-i18n="signInBtn">Sign In</button>
+                <div id="forgotRow" style="display:flex; justify-content:flex-end;">
+                    <button type="button" class="link-btn" id="openForgotBtn" data-i18n="forgotPasswordBtn">Forgot
+                        Password?</button>
+                </div>
+
+                <button type="submit" class="primary-btn login-submit-btn" id="loginSubmitBtn"
+                    data-i18n="signInBtn">Sign In</button>
+            </form>
+
+            <!-- Request Reset Email Form -->
+            <form id="forgotForm" class="form-stack hidden">
+                <div class="field">
+                    <label for="forgotEmailInput" data-i18n="loginEmailLabel">Email Address</label>
+                    <input type="email" id="forgotEmailInput" class="text-input" required />
+                </div>
+                <button type="submit" class="primary-btn login-submit-btn" id="sendResetLinkBtn"
+                    data-i18n="sendResetLinkBtn">Send Reset Link</button>
+                <button type="button" class="secondary-btn full-width" id="backToLoginBtn" data-i18n="backToSignIn">Back
+                    to Sign In</button>
+            </form>
+
+            <!-- Set New Password Form (shown on PASSWORD_RECOVERY) -->
+            <form id="updatePasswordForm" class="form-stack hidden">
+                <div class="field">
+                    <label for="newPasswordInput" data-i18n="newPasswordLabel">New Password (min 6 chars)</label>
+                    <div class="password-wrap">
+                        <input type="password" id="newPasswordInput" class="text-input" minlength="6" required />
+                        <button type="button" class="toggle-pass-btn" id="toggleNewPassBtn"
+                            data-i18n="showPass">Show</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="confirmNewPasswordInput" data-i18n="confirmPasswordLabel">Confirm New Password</label>
+                    <input type="password" id="confirmNewPasswordInput" class="text-input" minlength="6" required />
+                </div>
+                <button type="submit" class="primary-btn login-submit-btn" id="updatePasswordBtn"
+                    data-i18n="updatePasswordBtn">Update Password</button>
             </form>
         </div>
     </div>
@@ -83,12 +122,7 @@
 
             <div class="role-box">
                 <span class="box-label" data-i18n="activeRole">Active Role</span>
-                <div class="segmented-switch" role="group" aria-label="Role Switch">
-                    <button type="button" class="seg-btn active" id="roleParentBtn" data-role="parent"
-                        data-i18n="roleParent">Parent</button>
-                    <button type="button" class="seg-btn" id="roleTeacherBtn" data-role="teacher"
-                        data-i18n="roleTeacher">Teacher</button>
-                </div>
+                <div class="side-role" id="sideRoleChip"></div>
             </div>
 
             <div class="student-box">
@@ -98,6 +132,7 @@
             </div>
 
             <nav class="nav-list" id="navList" aria-label="Main Navigation">
+                <span class="nav-ind" id="navInd" aria-hidden="true"></span>
                 <button type="button" class="nav-item active" data-section="overview"
                     data-i18n="navOverview">Overview</button>
                 <button type="button" class="nav-item" data-section="videos" data-i18n="navVideos">Educational
@@ -112,10 +147,12 @@
                     Log</button>
                 <button type="button" class="nav-item" data-section="assistant" data-i18n="navAssistant">Voice &amp; AI
                     Assistant</button>
+                <button type="button" class="nav-item teacher-only-box" data-section="admin"
+                    data-i18n="navAdmin">Management</button>
             </nav>
 
             <div class="sidebar-footer form-stack">
-                <button type="button" class="secondary-btn full-width" id="resetDemoBtn" data-i18n="resetData">Clear
+                <button type="button" class="secondary-btn full-width" id="refreshDataBtn" data-i18n="refreshData">Refresh
                     Data</button>
                 <button type="button" class="secondary-btn full-width" id="logoutBtn" data-i18n="logoutBtn">Sign
                     Out</button>
@@ -143,47 +180,20 @@
             <main class="content-area">
                 <!-- 1. Overview -->
                 <section class="panel active" id="section-overview">
-                    <div class="kpi-grid" id="kpiGrid"></div>
-
-                    <div class="two-col-grid">
-                        <div class="card">
-                            <div class="card-header">
-                                <h2 class="card-title" data-i18n="latestNotesTitle">Recent Teacher &amp; Parent Notes
-                                </h2>
-                                <button type="button" class="link-btn" data-jump="notes" data-i18n="viewAll">View
-                                    All</button>
+                    <div class="stage3d" id="stage3d">
+                        <div class="stage3d-floor" aria-hidden="true"></div>
+                        <div class="stage3d-spot" aria-hidden="true"></div>
+                        <div class="depth3d" id="depth3d">
+                            <div class="win3d" id="win3d">
+                                <article class="c3d c3d-hero" id="c3dHero"></article>
+                                <article class="c3d c3d-dial" id="c3dDial"></article>
+                                <article class="c3d c3d-skills" id="c3dSkills"></article>
+                                <article class="c3d c3d-hw" id="c3dHw"></article>
+                                <article class="c3d c3d-note" id="c3dNote"></article>
+                                <article class="c3d c3d-video" id="c3dVideo"></article>
                             </div>
-                            <div class="stack-list" id="overviewNotesList"></div>
                         </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h2 class="card-title" data-i18n="todayHomeworkTitle">Today's Homework</h2>
-                                <button type="button" class="link-btn" data-jump="homework" data-i18n="viewAll">View
-                                    All</button>
-                            </div>
-                            <div class="stack-list" id="overviewHomeworkList"></div>
-                        </div>
-                    </div>
-
-                    <div class="two-col-grid">
-                        <div class="card">
-                            <div class="card-header">
-                                <h2 class="card-title" data-i18n="attendanceSummaryTitle">Recent Attendance</h2>
-                                <button type="button" class="link-btn" data-jump="attendance"
-                                    data-i18n="manage">Manage</button>
-                            </div>
-                            <div class="stack-list" id="overviewAttendanceList"></div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h2 class="card-title" data-i18n="featuredVideosTitle">Featured Lesson</h2>
-                                <button type="button" class="link-btn" data-jump="videos"
-                                    data-i18n="openLibrary">Library</button>
-                            </div>
-                            <div id="overviewFeaturedVideo"></div>
-                        </div>
+                        <div class="stage3d-hint" id="stage3dHint" data-i18n="spHint">Move your cursor to explore</div>
                     </div>
                 </section>
 
@@ -282,6 +292,7 @@
                             </div>
                             <div class="chart-wrap">
                                 <canvas id="skillsCanvas" width="560" height="310"></canvas>
+                                <div id="skillsSky3d"></div>
                             </div>
                         </div>
 
@@ -356,6 +367,13 @@
                         <div class="card teacher-only-box">
                             <h2 class="card-title" data-i18n="addHomeworkTitle">Assign Daily Homework</h2>
                             <form id="homeworkForm" class="form-stack">
+                                <div class="field">
+                                    <label for="hwTargetSelect" data-i18n="hwTargetLabel">Assign to</label>
+                                    <select id="hwTargetSelect" class="select-input">
+                                        <option value="student" data-i18n="hwTargetStudent">This student only</option>
+                                        <option value="class" data-i18n="hwTargetClass">The whole class</option>
+                                    </select>
+                                </div>
                                 <div class="field">
                                     <label for="hwTitleInput" data-i18n="hwTitleLabel">Assignment Title</label>
                                     <input type="text" id="hwTitleInput" class="text-input" required />
@@ -484,19 +502,104 @@
                                 check student updates:</p>
                             <div class="prompt-examples" id="promptExamplesList"></div>
 
-                            <div class="divider-top form-stack">
-                                <label class="field">
-                                    <span data-i18n="geminiKeyLabel">Optional Gemini API Key for extended AI
-                                        responses</span>
-                                    <input type="password" id="geminiKeyInput" class="text-input" />
-                                </label>
+                            <div class="ai-status" id="aiStatus"></div>
+
+                            <div class="divider-top form-stack teacher-only-box">
+                                <div class="field">
+                                    <label for="nurseryInfoInput" data-i18n="nurseryInfoLabel">Nursery info for the assistant</label>
+                                    <p class="card-sub" data-i18n="nurseryInfoHint">Fees, hours, policies, contacts… the assistant answers parents' general questions only from this.</p>
+                                    <textarea id="nurseryInfoInput" class="textarea-input" rows="7"></textarea>
+                                </div>
                                 <div class="row-actions">
-                                    <button type="button" class="secondary-btn" id="saveApiKeyBtn"
-                                        data-i18n="saveKeyBtn">Save Key</button>
-                                    <button type="button" class="ghost-btn" id="clearChatBtn"
-                                        data-i18n="clearChatBtn">Clear Chat</button>
+                                    <button type="button" class="secondary-btn" id="saveNurseryInfoBtn" data-i18n="saveInfoBtn">Save Info</button>
+                                    <button type="button" class="ghost-btn" id="clearChatBtn" data-i18n="clearChatBtn">Clear Chat</button>
                                 </div>
                             </div>
+                            <div class="divider-top row-actions parent-only-box">
+                                <button type="button" class="ghost-btn" id="clearChatBtnParent" data-i18n="clearChatBtn">Clear Chat</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- 8. Management (teachers & admin) -->
+                <section class="panel" id="section-admin">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <h2 class="card-title" data-i18n="addStudentTitle">Add Student</h2>
+                            <form id="addStudentForm" class="form-stack" style="margin-top:14px">
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="stNameAr" data-i18n="nameArLabel">Name (Arabic)</label>
+                                        <input type="text" id="stNameAr" class="text-input" maxlength="120" required />
+                                    </div>
+                                    <div class="field">
+                                        <label for="stNameEn" data-i18n="nameEnLabel">Name (English)</label>
+                                        <input type="text" id="stNameEn" class="text-input" maxlength="120" dir="ltr" />
+                                    </div>
+                                </div>
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="stClassSelect" data-i18n="classLabel">Class</label>
+                                        <select id="stClassSelect" class="select-input"></select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="stDobInput" data-i18n="dobLabel">Date of Birth</label>
+                                        <input type="date" id="stDobInput" class="text-input" />
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="stParentEmail" data-i18n="parentEmailLabel">Parent's email (optional)</label>
+                                    <input type="email" id="stParentEmail" class="text-input" dir="ltr" />
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="addStudentBtn">Add Student</button>
+                            </form>
+                        </div>
+
+                        <div class="card admin-only-box">
+                            <h2 class="card-title" data-i18n="classesTitle">Classes &amp; Teachers</h2>
+                            <p class="card-sub" data-i18n="classesHint">Choose the teacher responsible for each class.</p>
+                            <div class="stack-list" id="classesAdminList" style="margin-top:14px"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title" data-i18n="studentsAdminTitle">Students &amp; Parents</h2>
+                            <span class="tag-pill" id="studentsCountPill"></span>
+                        </div>
+                        <p class="card-sub" data-i18n="studentsAdminHint">A parent sees their child only after you link their account here by email.</p>
+                        <div class="table-wrap" style="margin-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="studentLabel">Student</th>
+                                        <th data-i18n="classLabel">Class</th>
+                                        <th data-i18n="parentsLabel">Parents</th>
+                                        <th data-i18n="linkParentLabel">Link a parent</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsAdminBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card admin-only-box">
+                        <div class="card-header">
+                            <h2 class="card-title" data-i18n="usersTitle">Users &amp; Roles</h2>
+                            <span class="tag-pill" id="usersCountPill"></span>
+                        </div>
+                        <p class="card-sub" data-i18n="usersHint">Every new account starts as a parent. Make teachers here.</p>
+                        <div class="table-wrap" style="margin-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="nameLabel">Name</th>
+                                        <th data-i18n="loginEmailLabel">Email</th>
+                                        <th data-i18n="roleLabel">Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersAdminBody"></tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
@@ -505,6 +608,7 @@
     </div>
 
     <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
 </body>
 
