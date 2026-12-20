@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Root Nursery | Parent &amp; Teacher Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="theme-3d">
+    <!-- 3D scene backdrop shared by login and dashboard -->
+    <div class="scene3d-floor" aria-hidden="true"></div>
+    <div class="scene3d-spot" aria-hidden="true"></div>
+
+    <!-- Login / Sign Up / Password Recovery Screen -->
+    <div class="login-wrapper" id="loginScreen">
+        <div class="login-card">
+            <div class="login-top-bar">
+                <div class="login-brand">
+                    <div class="brand-mark" aria-hidden="true">R</div>
+                    <div>
+                        <div class="login-brand-name" data-i18n="brandName">Root Nursery</div>
+                        <div class="login-brand-sub" data-i18n="brandSub">Parent &amp; Teacher Portal</div>
+                    </div>
+                </div>
+                <button type="button" class="lang-btn" id="loginLangToggleBtn">العربية</button>
+            </div>
+
+            <div class="login-header">
+                <h1 class="login-title" id="loginTitleText" data-i18n="loginTitle">Welcome Back</h1>
+                <p class="login-desc" id="loginSubtitleText" data-i18n="loginSubtitle">Sign in to access student
+                    updates, homework, and direct communication.</p>
+            </div>
+
+            <div class="login-role-switch" id="authModeSwitch" style="margin-bottom: 16px;" role="group"
+                aria-label="Auth Mode">
+                <button type="button" class="login-role-btn active" id="modeSignInBtn" data-auth-mode="signin"
+                    data-i18n="signInTab">Sign In</button>
+                <button type="button" class="login-role-btn" id="modeSignUpBtn" data-auth-mode="signup"
+                    data-i18n="signUpTab">Create Account</button>
+            </div>
+
+            <!-- Sign In & Sign Up Form -->
+            <form id="loginForm" class="form-stack">
+                <div class="field" id="signupNameField">
+                    <label for="loginNameInput" data-i18n="loginNameLabel">Full Name</label>
+                    <input type="text" id="loginNameInput" class="text-input" />
+                </div>
+
+                <div class="field">
+                    <label for="loginEmailInput" data-i18n="loginEmailLabel">Email Address</label>
+                    <input type="email" id="loginEmailInput" class="text-input" required />
+                </div>
+
+                <div class="field">
+                    <label for="loginPasswordInput" data-i18n="loginPasswordLabel">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="loginPasswordInput" class="text-input" minlength="6" required />
+                        <button type="button" class="toggle-pass-btn" id="togglePassBtn"
+                            data-i18n="showPass">Show</button>
+                    </div>
+                </div>
+
+                <div id="forgotRow" style="display:flex; justify-content:flex-end;">
+                    <button type="button" class="link-btn" id="openForgotBtn" data-i18n="forgotPasswordBtn">Forgot
+                        Password?</button>
+                </div>
+
+                <button type="submit" class="primary-btn login-submit-btn" id="loginSubmitBtn"
+                    data-i18n="signInBtn">Sign In</button>
+            </form>
+
+            <!-- Request Reset Email Form -->
+            <form id="forgotForm" class="form-stack hidden">
+                <div class="field">
+                    <label for="forgotEmailInput" data-i18n="loginEmailLabel">Email Address</label>
+                    <input type="email" id="forgotEmailInput" class="text-input" required />
+                </div>
+                <button type="submit" class="primary-btn login-submit-btn" id="sendResetLinkBtn"
+                    data-i18n="sendResetLinkBtn">Send Reset Link</button>
+                <button type="button" class="secondary-btn full-width" id="backToLoginBtn" data-i18n="backToSignIn">Back
+                    to Sign In</button>
+            </form>
+
+            <!-- Set New Password Form (shown on PASSWORD_RECOVERY) -->
+            <form id="updatePasswordForm" class="form-stack hidden">
+                <div class="field">
+                    <label for="newPasswordInput" data-i18n="newPasswordLabel">New Password (min 6 chars)</label>
+                    <div class="password-wrap">
+                        <input type="password" id="newPasswordInput" class="text-input" minlength="6" required />
+                        <button type="button" class="toggle-pass-btn" id="toggleNewPassBtn"
+                            data-i18n="showPass">Show</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="confirmNewPasswordInput" data-i18n="confirmPasswordLabel">Confirm New Password</label>
+                    <input type="password" id="confirmNewPasswordInput" class="text-input" minlength="6" required />
+                </div>
+                <button type="submit" class="primary-btn login-submit-btn" id="updatePasswordBtn"
+                    data-i18n="updatePasswordBtn">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard App -->
+    <div class="app-shell hidden" id="appShell">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand-box">
+                <div class="brand-mark" aria-hidden="true">R</div>
+                <div>
+                    <div class="brand-name" data-i18n="brandName">Root Nursery</div>
+                    <div class="brand-sub" data-i18n="brandSub">Parent &amp; Teacher Portal</div>
+                </div>
+            </div>
+
+            <div class="role-box">
+                <span class="box-label" data-i18n="activeRole">Active Role</span>
+                <div class="side-role" id="sideRoleChip"></div>
+            </div>
+
+            <div class="student-box">
+                <label class="box-label" for="studentSelect" data-i18n="selectStudent">Selected Student</label>
+                <select id="studentSelect" class="select-input"></select>
+                <div class="student-meta" id="studentMetaBox"></div>
+            </div>
+
+            <nav class="nav-list" id="navList" aria-label="Main Navigation">
+                <span class="nav-ind" id="navInd" aria-hidden="true"></span>
+                <button type="button" class="nav-item active" data-section="overview"
+                    data-i18n="navOverview">Overview</button>
+                <button type="button" class="nav-item" data-section="videos" data-i18n="navVideos">Educational
+                    Videos</button>
+                <button type="button" class="nav-item" data-section="performance" data-i18n="navPerformance">Student
+                    Performance</button>
+                <button type="button" class="nav-item" data-section="notes" data-i18n="navNotes">Teacher &amp; Parent
+                    Notes</button>
+                <button type="button" class="nav-item" data-section="homework" data-i18n="navHomework">Daily
+                    Homework</button>
+                <button type="button" class="nav-item" data-section="attendance" data-i18n="navAttendance">Attendance
+                    Log</button>
+                <button type="button" class="nav-item" data-section="assistant" data-i18n="navAssistant">Voice &amp; AI
+                    Assistant</button>
+                <button type="button" class="nav-item teacher-only-box" data-section="admin"
+                    data-i18n="navAdmin">Management</button>
+            </nav>
+
+            <div class="sidebar-footer form-stack">
+                <button type="button" class="secondary-btn full-width" id="refreshDataBtn" data-i18n="refreshData">Refresh
+                    Data</button>
+                <button type="button" class="secondary-btn full-width" id="logoutBtn" data-i18n="logoutBtn">Sign
+                    Out</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-column">
+            <header class="topbar">
+                <div class="topbar-start">
+                    <button type="button" class="icon-btn mobile-only" id="menuToggleBtn" data-i18n="menu">Menu</button>
+                    <div>
+                        <h1 class="page-title" id="pageTitle" data-i18n="navOverview">Overview</h1>
+                        <p class="page-subtitle" id="pageSubtitle"></p>
+                    </div>
+                </div>
+
+                <div class="topbar-end">
+                    <span class="role-badge" id="userDisplayBadge"></span>
+                    <span class="role-badge" id="roleBadge"></span>
+                    <button type="button" class="lang-btn" id="langToggleBtn">العربية</button>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- 1. Overview -->
+                <section class="panel active" id="section-overview">
+                    <div class="stage3d" id="stage3d">
+                        <div class="stage3d-floor" aria-hidden="true"></div>
+                        <div class="stage3d-spot" aria-hidden="true"></div>
+                        <div class="depth3d" id="depth3d">
+                            <div class="win3d" id="win3d">
+                                <article class="c3d c3d-hero" id="c3dHero"></article>
+                                <article class="c3d c3d-dial" id="c3dDial"></article>
+                                <article class="c3d c3d-skills" id="c3dSkills"></article>
+                                <article class="c3d c3d-hw" id="c3dHw"></article>
+                                <article class="c3d c3d-note" id="c3dNote"></article>
+                                <article class="c3d c3d-video" id="c3dVideo"></article>
+                            </div>
+                        </div>
+                        <div class="stage3d-hint" id="stage3dHint" data-i18n="spHint">Move your cursor to explore</div>
+                    </div>
+                </section>
+
+                <!-- 2. Educational Videos -->
+                <section class="panel" id="section-videos">
+                    <div class="two-col-grid videos-layout">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title" id="activeVideoTitle"></h2>
+                                <span class="tag-pill" id="activeVideoCategory"></span>
+                            </div>
+                            <div class="video-player-box" id="videoPlayerBox">
+                                <div class="player-screen">
+                                    <div class="player-badge" id="playerStatusText"></div>
+                                    <h3 class="player-heading" id="playerHeading"></h3>
+                                    <p class="player-desc" id="playerDesc"></p>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" id="videoProgressFill"></div>
+                                    </div>
+                                    <div class="player-controls">
+                                        <button type="button" class="primary-btn" id="togglePlayBtn"
+                                            data-i18n="playVideo">Play Lesson</button>
+                                        <button type="button" class="secondary-btn" id="markWatchedBtn"
+                                            data-i18n="markWatched">Mark Completed</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="card-note" id="activeVideoSummary"></p>
+                        </div>
+
+                        <div class="card teacher-only-box" id="addVideoCard">
+                            <h2 class="card-title" data-i18n="addVideoTitle">Add Educational Video</h2>
+                            <form id="addVideoForm" class="form-stack">
+                                <div class="field">
+                                    <label for="videoTitleInput" data-i18n="videoTitleLabel">Lesson Title</label>
+                                    <input type="text" id="videoTitleInput" class="text-input" required />
+                                </div>
+                                <div class="field">
+                                    <label for="videoCategoryInput" data-i18n="videoCategoryLabel">Learning
+                                        Domain</label>
+                                    <select id="videoCategoryInput" class="select-input">
+                                        <option value="phonics" data-i18n="catPhonics">Letters &amp; Phonics</option>
+                                        <option value="math" data-i18n="catMath">Numbers &amp; Logic</option>
+                                        <option value="science" data-i18n="catScience">Science &amp; Nature</option>
+                                        <option value="lifeSkills" data-i18n="catLifeSkills">Daily Life Skills</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="videoDurationInput" data-i18n="videoDurationLabel">Duration</label>
+                                    <input type="text" id="videoDurationInput" class="text-input" required />
+                                </div>
+                                <div class="field">
+                                    <label for="videoUrlInput" data-i18n="videoUrlLabel">Optional Video URL</label>
+                                    <input type="text" id="videoUrlInput" class="text-input" />
+                                </div>
+                                <div class="field">
+                                    <label for="videoSummaryInput" data-i18n="videoSummaryLabel">Summary for
+                                        Parents</label>
+                                    <textarea id="videoSummaryInput" class="textarea-input" rows="3"
+                                        required></textarea>
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="saveVideoBtn">Publish
+                                    Video</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title" data-i18n="videoLibraryTitle">Approved Video Library</h2>
+                            <div class="filter-group" id="videoFilterGroup">
+                                <button type="button" class="chip-btn active" data-filter="all"
+                                    data-i18n="filterAll">All</button>
+                                <button type="button" class="chip-btn" data-filter="phonics"
+                                    data-i18n="catPhonics">Letters &amp; Phonics</button>
+                                <button type="button" class="chip-btn" data-filter="math" data-i18n="catMath">Numbers
+                                    &amp; Logic</button>
+                                <button type="button" class="chip-btn" data-filter="science"
+                                    data-i18n="catScience">Science &amp; Nature</button>
+                                <button type="button" class="chip-btn" data-filter="lifeSkills"
+                                    data-i18n="catLifeSkills">Daily Life Skills</button>
+                            </div>
+                        </div>
+                        <div class="video-grid" id="videoGrid"></div>
+                    </div>
+                </section>
+
+                <!-- 3. Student Performance -->
+                <section class="panel" id="section-performance">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title" data-i18n="skillsChartTitle">Academic &amp; Behavioral Skill
+                                    Index</h2>
+                                <span class="score-pill" id="overallScoreBadge"></span>
+                            </div>
+                            <div class="chart-wrap">
+                                <canvas id="skillsCanvas" width="560" height="310"></canvas>
+                                <div id="skillsSky3d"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title" data-i18n="skillsBreakdownTitle">Evaluation Breakdown</h2>
+                            <div class="skills-list" id="skillsBreakdownList"></div>
+
+                            <form id="updateSkillForm" class="form-stack teacher-only-box divider-top">
+                                <h3 class="sub-heading" data-i18n="updateSkillTitle">Update Skill Score</h3>
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="skillSelect" data-i18n="skillLabel">Skill</label>
+                                        <select id="skillSelect" class="select-input"></select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="skillScoreInput" data-i18n="scoreLabel">Score (0 - 100)</label>
+                                        <input type="number" id="skillScoreInput" class="text-input" min="0" max="100"
+                                            required />
+                                    </div>
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="saveEvaluationBtn">Save
+                                    Evaluation</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Teacher & Parent Notes -->
+                <section class="panel" id="section-notes">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <h2 class="card-title" id="noteComposerTitle"></h2>
+                            <form id="noteForm" class="form-stack">
+                                <div class="field">
+                                    <label for="noteCategorySelect" data-i18n="noteTypeLabel">Note Category</label>
+                                    <select id="noteCategorySelect" class="select-input">
+                                        <option value="academic" data-i18n="noteAcademic">Academic Progress</option>
+                                        <option value="behavior" data-i18n="noteBehavior">Behavior &amp; Engagement
+                                        </option>
+                                        <option value="care" data-i18n="noteCare">Home Care &amp; Follow-up</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="noteTextInput" data-i18n="noteContentLabel">Note or Reply
+                                        Message</label>
+                                    <textarea id="noteTextInput" class="textarea-input" rows="4" required></textarea>
+                                </div>
+                                <button type="submit" class="primary-btn" id="noteSubmitBtn"></button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title" data-i18n="notesThreadTitle">Direct Communication Log</h2>
+                                <div class="filter-group" id="noteFilterGroup">
+                                    <button type="button" class="chip-btn active" data-filter="all"
+                                        data-i18n="filterAll">All</button>
+                                    <button type="button" class="chip-btn" data-filter="teacher"
+                                        data-i18n="roleTeacher">Teacher</button>
+                                    <button type="button" class="chip-btn" data-filter="parent"
+                                        data-i18n="roleParent">Parent</button>
+                                </div>
+                            </div>
+                            <div class="stack-list" id="notesThreadList"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Daily Homework -->
+                <section class="panel" id="section-homework">
+                    <div class="two-col-grid">
+                        <div class="card teacher-only-box">
+                            <h2 class="card-title" data-i18n="addHomeworkTitle">Assign Daily Homework</h2>
+                            <form id="homeworkForm" class="form-stack">
+                                <div class="field">
+                                    <label for="hwTargetSelect" data-i18n="hwTargetLabel">Assign to</label>
+                                    <select id="hwTargetSelect" class="select-input">
+                                        <option value="student" data-i18n="hwTargetStudent">This student only</option>
+                                        <option value="class" data-i18n="hwTargetClass">The whole class</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="hwTitleInput" data-i18n="hwTitleLabel">Assignment Title</label>
+                                    <input type="text" id="hwTitleInput" class="text-input" required />
+                                </div>
+                                <div class="field">
+                                    <label for="hwSubjectInput" data-i18n="hwSubjectLabel">Subject</label>
+                                    <input type="text" id="hwSubjectInput" class="text-input" required />
+                                </div>
+                                <div class="field">
+                                    <label for="hwDueInput" data-i18n="hwDueLabel">Due Date</label>
+                                    <input type="date" id="hwDueInput" class="text-input" required />
+                                </div>
+                                <div class="field">
+                                    <label for="hwDescInput" data-i18n="hwDescLabel">Home Practice Instructions</label>
+                                    <textarea id="hwDescInput" class="textarea-input" rows="3" required></textarea>
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="saveHomeworkBtn">Add
+                                    Homework</button>
+                            </form>
+                        </div>
+
+                        <div class="card full-span-when-parent" id="homeworkListCard">
+                            <div class="card-header">
+                                <h2 class="card-title" data-i18n="homeworkListTitle">Daily Homework List</h2>
+                                <span class="tag-pill" id="homeworkCountPill"></span>
+                            </div>
+                            <div class="stack-list" id="homeworkList"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. Attendance Log -->
+                <section class="panel" id="section-attendance">
+                    <div class="two-col-grid">
+                        <div class="card teacher-only-box">
+                            <h2 class="card-title" data-i18n="attendanceFormTitle">Record Attendance</h2>
+                            <form id="attendanceForm" class="form-stack">
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="attDateInput" data-i18n="dateLabel">Date</label>
+                                        <input type="date" id="attDateInput" class="text-input" required />
+                                    </div>
+                                    <div class="field">
+                                        <label for="attStatusSelect" data-i18n="statusLabel">Status</label>
+                                        <select id="attStatusSelect" class="select-input">
+                                            <option value="present" data-i18n="statusPresent">Present</option>
+                                            <option value="late" data-i18n="statusLate">Late</option>
+                                            <option value="absent" data-i18n="statusAbsent">Absent</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="attCheckInInput" data-i18n="checkInLabel">Check-In</label>
+                                        <input type="time" id="attCheckInInput" class="text-input" />
+                                    </div>
+                                    <div class="field">
+                                        <label for="attCheckOutInput" data-i18n="checkOutLabel">Check-Out</label>
+                                        <input type="time" id="attCheckOutInput" class="text-input" />
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="attGuardianInput" data-i18n="guardianLabel">Picked Up By</label>
+                                    <input type="text" id="attGuardianInput" class="text-input" />
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="saveAttendanceBtn">Save
+                                    Record</button>
+                            </form>
+                        </div>
+
+                        <div class="card full-span-when-parent" id="attendanceTableCard">
+                            <div class="card-header">
+                                <h2 class="card-title" data-i18n="attendanceLogTitle">Attendance &amp; Pick-Up Log</h2>
+                                <span class="tag-pill" id="attendanceRatePill"></span>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="dateLabel">Date</th>
+                                            <th data-i18n="statusLabel">Status</th>
+                                            <th data-i18n="checkInLabel">Check-In</th>
+                                            <th data-i18n="checkOutLabel">Check-Out</th>
+                                            <th data-i18n="guardianLabel">Picked Up By</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendanceTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. Voice & AI Assistant -->
+                <section class="panel" id="section-assistant">
+                    <div class="two-col-grid assistant-layout">
+                        <div class="card assistant-chat-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title" data-i18n="assistantTitle">Voice &amp; Smart Assistant</h2>
+                                    <p class="card-sub" data-i18n="assistantSubtitle">Ask about student status or log a
+                                        note, homework, or attendance by voice or text</p>
+                                </div>
+                                <div class="voice-controls">
+                                    <button type="button" class="voice-btn" id="voiceRecordBtn"
+                                        data-i18n="startVoice">Voice Input</button>
+                                    <button type="button" class="secondary-btn" id="speakLastReplyBtn"
+                                        data-i18n="readAloud">Read Reply</button>
+                                </div>
+                            </div>
+
+                            <div class="voice-status-bar" id="voiceStatusBar"></div>
+
+                            <div class="chat-log" id="chatLog"></div>
+
+                            <form id="chatForm" class="chat-input-row">
+                                <input type="text" id="chatInput" class="text-input" required />
+                                <button type="submit" class="primary-btn" data-i18n="sendBtn">Send</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title" data-i18n="voiceGuideTitle">Quick Voice &amp; Text Command Examples
+                            </h2>
+                            <p class="card-sub" data-i18n="voiceGuideDesc">Use these command patterns to log records or
+                                check student updates:</p>
+                            <div class="prompt-examples" id="promptExamplesList"></div>
+
+                            <div class="ai-status" id="aiStatus"></div>
+
+                            <div class="divider-top form-stack teacher-only-box">
+                                <div class="field">
+                                    <label for="nurseryInfoInput" data-i18n="nurseryInfoLabel">Nursery info for the assistant</label>
+                                    <p class="card-sub" data-i18n="nurseryInfoHint">Fees, hours, policies, contacts… the assistant answers parents' general questions only from this.</p>
+                                    <textarea id="nurseryInfoInput" class="textarea-input" rows="7"></textarea>
+                                </div>
+                                <div class="row-actions">
+                                    <button type="button" class="secondary-btn" id="saveNurseryInfoBtn" data-i18n="saveInfoBtn">Save Info</button>
+                                    <button type="button" class="ghost-btn" id="clearChatBtn" data-i18n="clearChatBtn">Clear Chat</button>
+                                </div>
+                            </div>
+                            <div class="divider-top row-actions parent-only-box">
+                                <button type="button" class="ghost-btn" id="clearChatBtnParent" data-i18n="clearChatBtn">Clear Chat</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- 8. Management (teachers & admin) -->
+                <section class="panel" id="section-admin">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <h2 class="card-title" data-i18n="addStudentTitle">Add Student</h2>
+                            <form id="addStudentForm" class="form-stack" style="margin-top:14px">
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="stNameAr" data-i18n="nameArLabel">Name (Arabic)</label>
+                                        <input type="text" id="stNameAr" class="text-input" maxlength="120" required />
+                                    </div>
+                                    <div class="field">
+                                        <label for="stNameEn" data-i18n="nameEnLabel">Name (English)</label>
+                                        <input type="text" id="stNameEn" class="text-input" maxlength="120" dir="ltr" />
+                                    </div>
+                                </div>
+                                <div class="two-col-inline">
+                                    <div class="field">
+                                        <label for="stClassSelect" data-i18n="classLabel">Class</label>
+                                        <select id="stClassSelect" class="select-input"></select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="stDobInput" data-i18n="dobLabel">Date of Birth</label>
+                                        <input type="date" id="stDobInput" class="text-input" />
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="stParentEmail" data-i18n="parentEmailLabel">Parent's email (optional)</label>
+                                    <input type="email" id="stParentEmail" class="text-input" dir="ltr" />
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="addStudentBtn">Add Student</button>
+                            </form>
+                        </div>
+
+                        <div class="card admin-only-box">
+                            <h2 class="card-title" data-i18n="classesTitle">Classes &amp; Teachers</h2>
+                            <p class="card-sub" data-i18n="classesHint">Choose the teacher responsible for each class.</p>
+                            <div class="stack-list" id="classesAdminList" style="margin-top:14px"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title" data-i18n="studentsAdminTitle">Students &amp; Parents</h2>
+                            <span class="tag-pill" id="studentsCountPill"></span>
+                        </div>
+                        <p class="card-sub" data-i18n="studentsAdminHint">A parent sees their child only after you link their account here by email.</p>
+                        <div class="table-wrap" style="margin-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="studentLabel">Student</th>
+                                        <th data-i18n="classLabel">Class</th>
+                                        <th data-i18n="parentsLabel">Parents</th>
+                                        <th data-i18n="linkParentLabel">Link a parent</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsAdminBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card admin-only-box">
+                        <div class="card-header">
+                            <h2 class="card-title" data-i18n="usersTitle">Users &amp; Roles</h2>
+                            <span class="tag-pill" id="usersCountPill"></span>
+                        </div>
+                        <p class="card-sub" data-i18n="usersHint">Every new account starts as a parent. Make teachers here.</p>
+                        <div class="table-wrap" style="margin-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="nameLabel">Name</th>
+                                        <th data-i18n="loginEmailLabel">Email</th>
+                                        <th data-i18n="roleLabel">Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersAdminBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
