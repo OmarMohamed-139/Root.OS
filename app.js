@@ -216,6 +216,22 @@ const I18N = {
         roleChanged: "تم تغيير الدور",
         parentNotLinked: "حسابك لسه ما اتربطش بطفلك. كلّم الحضانة علشان تربطه بإيميلك.",
         staffNoStudents: "مفيش طلاب لسه. ضيف أول طالب من صفحة الإدارة.",
+        signupTypeLabel: "نوع الحساب",
+        signupSubtitleTeacher: "اعملي حسابك بإيميلك، وإدارة الحضانة هتفعّله كحساب معلمة.",
+        signupTeacherHint: "حساب المعلمة بيتفعّل بعد موافقة إدارة الحضانة.",
+        toastTeacherRequest: "تم إرسال طلبك، الإدارة هتفعّل حسابك قريب",
+        teacherPending: "حسابك كمعلمة بانتظار تفعيل الإدارة. أول ما يتفعّل هتلاقي كل الأطفال هنا.",
+        roleTeacherPending: "معلمة (بانتظار التفعيل)",
+        teacherRequestsTitle: "طلبات حسابات المعلمين",
+        teacherRequestsHint: "المعلمين اللي عملوا حساب بيستنوا هنا لحد ما تفعّلهم.",
+        noRequests: "مفيش طلبات جديدة.",
+        requestedOn: "طلب بتاريخ",
+        approveBtn: "تفعيل",
+        rejectBtn: "رفض",
+        classOptional: "الفصل (اختياري)",
+        teacherApproved: "تم تفعيل حساب المعلمة",
+        teacherRejected: "تم رفض الطلب",
+        teacherRequestTag: "طلب معلمة",
         noItems: "لا توجد بيانات مسجلة حالياً."
     },
     en: {
@@ -423,6 +439,22 @@ const I18N = {
         roleChanged: "Role updated",
         parentNotLinked: "Your account isn't linked to your child yet. Ask the nursery to link it to your email.",
         staffNoStudents: "No students yet. Add the first one from the Management page.",
+        signupTypeLabel: "Account type",
+        signupSubtitleTeacher: "Sign up with your email; the nursery admin will activate it as a teacher account.",
+        signupTeacherHint: "Teacher accounts are activated by the nursery admin.",
+        toastTeacherRequest: "Request sent. The admin will activate your account soon.",
+        teacherPending: "Your teacher account is waiting for the admin to activate it. Once active, you'll see all the children here.",
+        roleTeacherPending: "Teacher (pending)",
+        teacherRequestsTitle: "Teacher account requests",
+        teacherRequestsHint: "Teachers who signed up wait here until you activate them.",
+        noRequests: "No new requests.",
+        requestedOn: "Requested on",
+        approveBtn: "Activate",
+        rejectBtn: "Reject",
+        classOptional: "Class (optional)",
+        teacherApproved: "Teacher account activated",
+        teacherRejected: "Request rejected",
+        teacherRequestTag: "Teacher request",
         noItems: "No records available yet."
     }
 };
@@ -436,6 +468,7 @@ function createInitialData() {
         lang: "en",
         role: "parent", // "teacher" for teachers and admins (drives the teacher UI)
         isAdmin: false,
+        pendingTeacher: false,
         activeSection: "overview",
         activeStudentId: "",
         videoFilter: "all",
@@ -456,6 +489,7 @@ const PREF_KEYS = ["lang", "activeSection", "activeStudentId", "videoFilter", "n
 
 let state = loadState();
 let authMode = "signin"; // "signin" | "signup" | "forgot" | "reset"
+let signupType = "parent"; // "parent" | "teacher"
 let isPlayingVideo = false;
 let videoTimer = null;
 let videoProgress = 0;
@@ -523,11 +557,11 @@ async function loadAllData() {
             return r.data || [];
         };
         const res = await Promise.all([
-            db.from("profiles").select("id,full_name,email,role").eq("id", uid).maybeSingle(),
+            db.from("profiles").select("id,full_name,email,role,requested_role").eq("id", uid).maybeSingle(),
             db.from("classes").select("id,name_ar,name_en,level,teacher_id").order("name_en"),
             db.from("students").select("id,name_ar,name_en,class_id,date_of_birth").eq("is_active", true).order("name_ar"),
             db.from("student_guardians").select("student_id,parent_id,relation"),
-            db.from("profiles").select("id,full_name,email,role").order("full_name"),
+            db.from("profiles").select("id,full_name,email,role,requested_role,requested_at,created_at").order("full_name"),
             db.from("attendance").select("id,student_id,date,status,check_in,check_out,picked_up_by").order("date", { ascending: false }).limit(5000),
             db.from("notes").select("id,student_id,author_id,author_role,category,body,created_at").order("created_at", { ascending: true }).limit(5000),
             db.from("homework").select("id,class_id,student_id,title,subject,description,due_date,created_at").order("due_date", { ascending: false }).limit(2000),
@@ -549,6 +583,7 @@ async function loadAllData() {
         // who am I
         const realRole = me ? me.role : "parent";
         state.isAdmin = realRole === "admin";
+        state.pendingTeacher = realRole === "parent" && Boolean(me && me.requested_role === "teacher");
         state.role = realRole === "parent" ? "parent" : "teacher";
         state.userName = (me && me.full_name) || state.userName;
 
@@ -735,11 +770,16 @@ function syncAuthModeUI() {
         document.getElementById("modeSignUpBtn").classList.toggle("active", isSignUp);
 
         document.getElementById("signupNameField").classList.toggle("hidden", !isSignUp);
+        document.getElementById("signupTypeField").classList.toggle("hidden", !isSignUp);
+        document.querySelectorAll("[data-signup-type]").forEach((b) => b.classList.toggle("active", b.dataset.signupType === signupType));
+        document.getElementById("signupTeacherHint").classList.toggle("hidden", signupType !== "teacher");
         document.getElementById("loginNameInput").required = isSignUp;
         forgotRow.classList.toggle("hidden", isSignUp);
 
         document.getElementById("loginTitleText").textContent = isSignUp ? t("signupTitle") : t("loginTitle");
-        document.getElementById("loginSubtitleText").textContent = isSignUp ? t("signupSubtitle") : t("loginSubtitle");
+        document.getElementById("loginSubtitleText").textContent = isSignUp
+            ? t(signupType === "teacher" ? "signupSubtitleTeacher" : "signupSubtitle")
+            : t("loginSubtitle");
         document.getElementById("loginSubmitBtn").textContent = isSignUp ? t("signUpBtn") : t("signInBtn");
 
     } else if (authMode === "forgot") {
@@ -824,7 +864,13 @@ function applyRoleState() {
 
     document.body.classList.toggle("is-admin", Boolean(state.isAdmin));
 
-    const roleText = state.isAdmin ? t("roleAdmin") : state.role === "teacher" ? t("roleTeacher") : t("roleParent");
+    const roleText = state.isAdmin
+        ? t("roleAdmin")
+        : state.role === "teacher"
+            ? t("roleTeacher")
+            : state.pendingTeacher
+                ? t("roleTeacherPending")
+                : t("roleParent");
     document.getElementById("roleBadge").textContent = roleText;
     const sideChip = document.getElementById("sideRoleChip");
     if (sideChip) sideChip.innerHTML = `<i></i><span>${esc(roleText)}</span>`;
@@ -1435,6 +1481,13 @@ function bindEvents() {
     });
 
 
+    document.querySelectorAll("[data-signup-type]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            signupType = btn.dataset.signupType === "teacher" ? "teacher" : "parent";
+            syncAuthModeUI();
+        });
+    });
+
     document.getElementById("openForgotBtn").addEventListener("click", () => {
         authMode = "forgot";
         syncAuthModeUI();
@@ -1536,20 +1589,22 @@ function bindEvents() {
         submitBtn.disabled = true;
         try {
             if (authMode === "signup") {
-                // every new account starts as a parent; the admin promotes teachers
+                // every new account starts as a parent; a teacher sign-up is a request the admin activates
+                const asTeacher = signupType === "teacher";
                 const { data, error } = await supabaseClient.auth.signUp({
                     email,
                     password,
-                    options: { data: { full_name: name } }
+                    options: { data: { full_name: name, ...(asTeacher ? { requested_role: "teacher" } : {}) } }
                 });
                 if (error) throw error;
                 if (data.user && data.session) {
                     await onSignedIn(data.user);
                     e.target.reset();
+                    signupType = "parent";
                     updateAuthView();
-                    showToast(t("toastSignUpSuccess"));
+                    showToast(asTeacher ? t("toastTeacherRequest") : t("toastSignUpSuccess"));
                 } else {
-                    showToast(t("toastCheckEmail"));
+                    showToast(asTeacher ? `${t("toastCheckEmail")} — ${t("signupTeacherHint")}` : t("toastCheckEmail"));
                 }
             } else {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -2341,6 +2396,7 @@ window.addEventListener("resize", () => moveNavIndicator(true));
    ========================================================= */
 function emptyStudentsText() {
     if (!state.dataLoaded) return t("noItems");
+    if (state.pendingTeacher) return t("teacherPending");
     return state.role === "parent" ? t("parentNotLinked") : t("staffNoStudents");
 }
 
@@ -2388,6 +2444,38 @@ function renderAdmin() {
 
     if (!state.isAdmin) return;
 
+    // teacher account requests
+    const requests = state.users
+        .filter((u) => u.role === "parent" && u.requested_role === "teacher")
+        .sort((a, b) => String(b.requested_at || b.created_at).localeCompare(String(a.requested_at || a.created_at)));
+    document.getElementById("teacherRequestsPill").textContent = String(requests.length);
+    document.getElementById("teacherRequestsCard").classList.toggle("has-requests", requests.length > 0);
+    const badge = document.getElementById("navAdminBadge");
+    badge.textContent = String(requests.length);
+    badge.classList.toggle("hidden", !requests.length);
+    const classChoices =
+        `<option value="">${t("classOptional")}</option>` +
+        state.classes.map((c) => `<option value="${esc(c.id)}">${esc(state.lang === "en" ? c.name_en : c.name_ar)}</option>`).join("");
+    document.getElementById("teacherRequestsList").innerHTML = requests.length
+        ? requests
+            .map((u) => {
+                const when = String(u.requested_at || u.created_at || "").slice(0, 10);
+                return `<div class="list-item request-row">
+                    <div class="request-who">
+                        <span class="list-item-title">${esc(u.full_name || u.email)}</span>
+                        <span class="list-item-meta" dir="ltr">${esc(u.email || "")}</span>
+                        <span class="list-item-meta">${t("requestedOn")} ${esc(when)}</span>
+                    </div>
+                    <div class="request-actions">
+                        <select class="select-input select-sm" data-request-class="${esc(u.id)}">${classChoices}</select>
+                        <button type="button" class="primary-btn" data-approve-teacher="${esc(u.id)}">${t("approveBtn")}</button>
+                        <button type="button" class="ghost-btn" data-reject-teacher="${esc(u.id)}">${t("rejectBtn")}</button>
+                    </div>
+                </div>`;
+            })
+            .join("")
+        : `<p class="card-note">${t("noRequests")}</p>`;
+
     // classes & teachers
     const staffUsers = state.users.filter((u) => u.role === "teacher" || u.role === "admin");
     document.getElementById("classesAdminList").innerHTML = state.classes
@@ -2412,7 +2500,7 @@ function renderAdmin() {
     document.getElementById("usersAdminBody").innerHTML = state.users
         .map(
             (u) => `<tr>
-                <td>${esc(u.full_name || "—")}${u.id === state.userId ? ` <span class="lbl-sub">(${state.lang === "ar" ? "أنت" : "you"})</span>` : ""}</td>
+                <td>${esc(u.full_name || "—")}${u.id === state.userId ? ` <span class="lbl-sub">(${state.lang === "ar" ? "أنت" : "you"})</span>` : ""}${u.role === "parent" && u.requested_role === "teacher" ? ` <span class="chip3d req-chip">${t("teacherRequestTag")}</span>` : ""}</td>
                 <td dir="ltr" style="text-align:start">${esc(u.email || "—")}</td>
                 <td><select class="select-input select-sm" data-user-role="${esc(u.id)}">
                     ${roles.map(([v, l]) => `<option value="${v}" ${u.role === v ? "selected" : ""}>${l}</option>`).join("")}
@@ -2481,6 +2569,37 @@ function bindAdminEvents() {
             const ok = await linkParent(sid, input ? input.value : "");
             linkBtn.disabled = false;
             if (ok) await refreshData();
+            return;
+        }
+        const approveBtn = e.target.closest("[data-approve-teacher]");
+        if (approveBtn) {
+            const uid = approveBtn.dataset.approveTeacher;
+            const classSel = section.querySelector(`[data-request-class="${CSS.escape(uid)}"]`);
+            approveBtn.disabled = true;
+            const { data, error } = await supabaseClient.from("profiles").update({ role: "teacher" }).eq("id", uid).select("role");
+            if (error || !data || !data.length || data[0].role !== "teacher") {
+                showToast(error ? dbError(error) : t("errNotAllowed"));
+                approveBtn.disabled = false;
+                return;
+            }
+            if (classSel && classSel.value) {
+                await dbWrite(supabaseClient.from("classes").update({ teacher_id: uid }).eq("id", classSel.value), false);
+            }
+            showToast(t("teacherApproved"));
+            await refreshData();
+            return;
+        }
+        const rejectBtn = e.target.closest("[data-reject-teacher]");
+        if (rejectBtn) {
+            rejectBtn.disabled = true;
+            const { data, error } = await supabaseClient
+                .from("profiles")
+                .update({ requested_role: null, requested_at: null })
+                .eq("id", rejectBtn.dataset.rejectTeacher)
+                .select("id");
+            if (error || !data || !data.length) showToast(error ? dbError(error) : t("errNotAllowed"));
+            else showToast(t("teacherRejected"));
+            await refreshData();
             return;
         }
         const unlinkBtn = e.target.closest("[data-unlink]");

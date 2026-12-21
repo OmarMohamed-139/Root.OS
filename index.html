@@ -48,6 +48,17 @@
 
             <!-- Sign In & Sign Up Form -->
             <form id="loginForm" class="form-stack">
+                <div class="field" id="signupTypeField">
+                    <span class="field-label" data-i18n="signupTypeLabel">Account type</span>
+                    <div class="login-role-switch" role="group" aria-label="Account type">
+                        <button type="button" class="login-role-btn active" data-signup-type="parent"
+                            data-i18n="roleParent">Parent</button>
+                        <button type="button" class="login-role-btn" data-signup-type="teacher"
+                            data-i18n="roleTeacher">Teacher</button>
+                    </div>
+                    <p class="login-hint hidden" id="signupTeacherHint" data-i18n="signupTeacherHint">Teacher accounts are activated by the nursery admin.</p>
+                </div>
+
                 <div class="field" id="signupNameField">
                     <label for="loginNameInput" data-i18n="loginNameLabel">Full Name</label>
                     <input type="text" id="loginNameInput" class="text-input" />
@@ -147,8 +158,9 @@
                     Log</button>
                 <button type="button" class="nav-item" data-section="assistant" data-i18n="navAssistant">Voice &amp; AI
                     Assistant</button>
-                <button type="button" class="nav-item teacher-only-box" data-section="admin"
-                    data-i18n="navAdmin">Management</button>
+                <button type="button" class="nav-item teacher-only-box" data-section="admin">
+                    <span data-i18n="navAdmin">Management</span><span class="nav-badge hidden" id="navAdminBadge"></span>
+                </button>
             </nav>
 
             <div class="sidebar-footer form-stack">
@@ -523,6 +535,15 @@
                 </section>
                 <!-- 8. Management (teachers & admin) -->
                 <section class="panel" id="section-admin">
+                    <div class="card admin-only-box" id="teacherRequestsCard">
+                        <div class="card-header">
+                            <h2 class="card-title" data-i18n="teacherRequestsTitle">Teacher account requests</h2>
+                            <span class="tag-pill" id="teacherRequestsPill"></span>
+                        </div>
+                        <p class="card-sub" data-i18n="teacherRequestsHint">Teachers who signed up wait here until you activate them.</p>
+                        <div class="stack-list" id="teacherRequestsList" style="margin-top:14px"></div>
+                    </div>
+
                     <div class="two-col-grid">
                         <div class="card">
                             <h2 class="card-title" data-i18n="addStudentTitle">Add Student</h2>
