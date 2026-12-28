@@ -2595,3 +2595,7 @@ html[dir="rtl"] .sky3d-labels span { direction: rtl; }
     margin-inline-start: 6px;
     font-size: 11px;
 }
+
+/* مكان لزرار أحمد تحت على الجنب */
+.toast { bottom: 122px; }
+.content-area { padding-bottom: 120px; }
