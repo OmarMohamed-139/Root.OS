@@ -896,6 +896,7 @@ function applyRoleState() {
 function switchSection(sectionId) {
     if (!document.getElementById(`section-${sectionId}`)) sectionId = "overview";
     if (sectionId === "admin" && state.role !== "teacher") sectionId = "overview";
+    if (sectionId !== "assistant") stopAhmed();
     state.activeSection = sectionId;
     saveState();
 
@@ -1299,7 +1300,11 @@ function renderAssistant() {
         .map((ex) => `<button type="button" class="prompt-chip" data-sample-prompt="${escapeAttr(ex)}">${esc(ex)}</button>`)
         .join("");
     exContainer.querySelectorAll("[data-sample-prompt]").forEach((btn) => {
-        btn.addEventListener("click", () => handleAssistantMessage(btn.dataset.samplePrompt));
+        btn.addEventListener("click", () => {
+            const el = state.role === "parent" ? ahmed() : null;
+            if (el) el.ask(btn.dataset.samplePrompt);
+            else handleAssistantMessage(btn.dataset.samplePrompt);
+        });
     });
 
     const infoInput = document.getElementById("nurseryInfoInput");
@@ -1357,6 +1362,25 @@ function localAssistantSummary() {
 function localToday() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// أحمد (المساعد الصوتي): بيستخدم دخول المستخدم الحالي والطالب المختار، والسيرفر بيقرا بصلاحياته هو بس
+window.ahmedContext = async () => {
+    if (!supabaseClient || !state.isAuthenticated) return null;
+    const { data } = await supabaseClient.auth.getSession();
+    if (!data || !data.session) return null;
+    const student = getStudent();
+    return { token: data.session.access_token, studentId: student ? student.id : null, today: localToday() };
+};
+
+function ahmed() {
+    const el = document.querySelector("roots-avatar");
+    return el && typeof el.hang === "function" ? el : null;
+}
+
+function stopAhmed() {
+    const el = ahmed();
+    if (el) { if (el.call) el.hang(); if (el.halt) el.halt(); if (el.set) el.set("idle"); }
 }
 
 async function askSmartAssistant(text, studentId) {
@@ -1622,6 +1646,7 @@ function bindEvents() {
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+        stopAhmed();
         if (supabaseClient) await supabaseClient.auth.signOut();
         const lang = state.lang;
         state = { ...createInitialData(), lang };
@@ -1642,6 +1667,7 @@ function bindEvents() {
     });
 
     document.getElementById("studentSelect").addEventListener("change", (e) => {
+        stopAhmed();
         state.activeStudentId = e.target.value;
         saveState();
         renderAll();

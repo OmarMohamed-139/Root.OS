@@ -2596,6 +2596,8 @@ html[dir="rtl"] .sky3d-labels span { direction: rtl; }
     font-size: 11px;
 }
 
-/* مكان لزرار أحمد تحت على الجنب */
-.toast { bottom: 122px; }
-.content-area { padding-bottom: 120px; }
+
+/* أحمد جوّه قسم المساعد */
+.ahmed-card { padding: 0; height: 660px; overflow: hidden; border-radius: 34px; }
+.ahmed-card roots-avatar { height: 100%; }
+@media (max-width: 820px) { .ahmed-card { height: 600px; } }
