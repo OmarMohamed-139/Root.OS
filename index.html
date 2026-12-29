@@ -10,7 +10,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=b3e6602f" />
+    <link rel="stylesheet" href="styles.css?v=5f76d734" />
 </head>
 
 <body class="theme-3d">
@@ -133,6 +133,7 @@
 
             <div class="role-box">
                 <span class="box-label" data-i18n="activeRole">Active Role</span>
+                <span class="side-user" id="sideUserName" dir="auto"></span>
                 <div class="side-role" id="sideRoleChip"></div>
             </div>
 
@@ -170,12 +171,13 @@
                     Out</button>
             </div>
         </aside>
+        <div class="nav-scrim" id="navScrim"></div>
 
         <!-- Main Content -->
         <div class="main-column">
             <header class="topbar">
                 <div class="topbar-start">
-                    <button type="button" class="icon-btn mobile-only" id="menuToggleBtn" data-i18n="menu">Menu</button>
+                    <button type="button" class="icon-btn mobile-only" id="menuToggleBtn" aria-controls="sidebar" aria-expanded="false" data-i18n="menu">Menu</button>
                     <div>
                         <h1 class="page-title" id="pageTitle" data-i18n="navOverview">Overview</h1>
                         <p class="page-subtitle" id="pageSubtitle"></p>
@@ -634,8 +636,8 @@
 
     <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="app.js?v=819718c7"></script>
-    <script src="roots-ahmed.js?v=59dfc726" defer></script>
+    <script src="app.js?v=6fa97b3b"></script>
+    <script src="roots-ahmed.js?v=763ad4ee" defer></script>
 </body>
 
 </html>

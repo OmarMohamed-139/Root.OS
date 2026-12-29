@@ -880,6 +880,8 @@ function applyRoleState() {
         userBadge.textContent = state.userName || state.userEmail || "";
         userBadge.classList.toggle("hidden", !userBadge.textContent);
     }
+    const sideUser = document.getElementById("sideUserName");
+    if (sideUser) sideUser.textContent = state.userName || state.userEmail || "";
 
     const expandTargets = ["homeworkListCard", "attendanceTableCard"];
     expandTargets.forEach((id) => {
@@ -891,6 +893,26 @@ function applyRoleState() {
         state.role === "teacher" ? t("composerTeacherTitle") : t("composerParentTitle");
     document.getElementById("noteSubmitBtn").textContent =
         state.role === "teacher" ? t("submitTeacherNote") : t("submitParentNote");
+}
+
+// القايمة الجانبية على الموبايل
+function setMenuOpen(open) {
+    const sb = document.getElementById("sidebar");
+    if (sb.classList.contains("open") === open) return;
+    sb.classList.toggle("open", open);
+    document.documentElement.classList.toggle("menu-open", open);
+    document.getElementById("menuToggleBtn").setAttribute("aria-expanded", String(open));
+    if (open) moveNavIndicator(true);
+}
+
+// على الموبايل كل صف بيتعرض ككارت، فكل خانة بتاخد اسم العمود بتاعها
+function labelTableCells(table) {
+    const heads = Array.from(table.querySelectorAll("thead th"), (th) => th.textContent.trim());
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+        Array.from(tr.children).forEach((td, i) => {
+            if (!td.hasAttribute("colspan") && heads[i]) td.dataset.label = heads[i];
+        });
+    });
 }
 
 function switchSection(sectionId) {
@@ -919,7 +941,7 @@ function switchSection(sectionId) {
         admin: "navAdmin"
     };
     document.getElementById("pageTitle").textContent = t(navMap[sectionId] || "navOverview");
-    document.getElementById("sidebar").classList.remove("open");
+    setMenuOpen(false);
 
     if (sectionId === "performance") {
         drawSkillsChart();
@@ -1682,7 +1704,19 @@ function bindEvents() {
     });
 
     document.getElementById("menuToggleBtn").addEventListener("click", () => {
-        document.getElementById("sidebar").classList.toggle("open");
+        setMenuOpen(!document.getElementById("sidebar").classList.contains("open"));
+    });
+    document.getElementById("navScrim").addEventListener("click", () => setMenuOpen(false));
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && document.getElementById("sidebar").classList.contains("open")) {
+            setMenuOpen(false);
+            document.getElementById("menuToggleBtn").focus();
+        }
+    });
+    window.addEventListener("resize", () => { if (window.innerWidth > 820) setMenuOpen(false); });
+    document.querySelectorAll(".data-table").forEach((table) => {
+        labelTableCells(table);
+        new MutationObserver(() => labelTableCells(table)).observe(table, { childList: true, subtree: true });
     });
 
     document.getElementById("refreshDataBtn").addEventListener("click", async (e) => {

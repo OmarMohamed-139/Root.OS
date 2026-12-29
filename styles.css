@@ -2601,3 +2601,155 @@ html[dir="rtl"] .sky3d-labels span { direction: rtl; }
 .ahmed-card { padding: 0; height: 660px; overflow: hidden; border-radius: 34px; }
 .ahmed-card roots-avatar { height: 100%; }
 @media (max-width: 820px) { .ahmed-card { height: 600px; } }
+
+
+/* =========================================================
+   الموبايل والتابلت الصغير: هيدر سطر واحد، قايمة جانبية مظبوطة،
+   جداول على شكل كروت، ومقاسات لمس مريحة
+   ========================================================= */
+.card > .card-title { margin-bottom: 12px; }
+.list-item-actions { align-items: center; }
+.list-item-actions .status-tag { align-self: center; }
+.video3d-play { flex: none; margin-top: 16px; }
+.week3d { flex-wrap: nowrap; }
+.day3d { min-width: 0; }
+.list-item-title, .list-item-body, .quote3d, .hw3d-item span, .chat-msg, .chat-msg > *, .video-card-title { unicode-bidi: plaintext; }
+.nav-scrim, .side-user { display: none; }
+.card-sub + div:has(> .prompt-chip), .card-sub + .prompt-chip, .prompt-list { margin-top: 12px; }
+
+@media (max-width: 820px) {
+    .theme-3d .app-shell { perspective: none; }
+    .content-area { padding: 16px 14px calc(32px + env(safe-area-inset-bottom, 0px)); }
+    .card { padding: 18px 16px; }
+
+    /* الهيدر */
+    .topbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
+        min-height: 62px;
+    }
+    .topbar-start { min-width: 0; gap: 12px; }
+    .topbar-start > div { min-width: 0; }
+    .topbar .role-badge { display: none; }
+    .page-title, .page-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .page-title { font-size: 17px; line-height: 1.4; }
+    .page-subtitle { margin: 0; font-size: 12px; line-height: 1.5; }
+    .topbar .lang-btn { min-height: 44px; padding-inline: 14px; white-space: nowrap; }
+    #menuToggleBtn {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 0;
+    }
+    #menuToggleBtn::before {
+        content: "";
+        width: 20px;
+        height: 14px;
+        background: linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat,
+            linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat,
+            linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+    }
+
+    /* القايمة الجانبية */
+    .theme-3d .sidebar {
+        z-index: 55;
+        width: min(300px, 84vw);
+        height: 100vh;
+        height: 100dvh;
+        gap: 14px;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        overscroll-behavior: contain;
+        visibility: hidden;
+        transition: transform .32s cubic-bezier(.22, .8, .3, 1), visibility 0s .32s;
+        box-shadow: none;
+    }
+    .theme-3d .sidebar > * { flex: none; }
+    html[dir] body.theme-3d .sidebar.open {
+        transform: none;
+        visibility: visible;
+        box-shadow: 0 0 60px rgba(0, 0, 0, .6);
+        transition: transform .32s cubic-bezier(.22, .8, .3, 1);
+    }
+    .nav-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        background: rgba(4, 12, 26, .62);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .3s ease, visibility 0s .3s;
+    }
+    .sidebar.open ~ .nav-scrim { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+    html.menu-open { overflow: hidden; }
+    .brand-box { padding-bottom: 12px; }
+    .theme-3d .role-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; }
+    .role-box .box-label { display: none; }
+    .side-user { display: block; min-width: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .theme-3d .nav-list { gap: 2px; }
+    .nav-item { min-height: 44px; font-size: 15px; }
+    .sidebar-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sidebar-footer button { padding-inline: 8px; }
+    .theme-3d .nav-item:hover:not(.active), html[dir="rtl"] .theme-3d .nav-item:hover:not(.active) { transform: none; }
+
+    /* مقاسات اللمس، و16 بكسل عشان الآيفون مايعملش زووم لوحده */
+    .primary-btn, .secondary-btn, .ghost-btn, .btn3d, .prompt-chip { min-height: 44px; }
+    .theme-3d .chip-btn { min-height: 38px; padding-inline: 14px; }
+    .metric3d button { min-height: 38px; }
+    .select-input, .text-input, .textarea-input { min-width: 0; min-height: 44px; font-size: 16px; }
+    .theme-3d .c3d-head .link-btn { padding: 12px 0; margin-block: -12px; }
+    .check3d { position: relative; }
+    .check3d::after { content: ""; position: absolute; inset: -10px; }
+
+    /* العناوين اللي معاها فلاتر: العنوان فوق والفلاتر تحته */
+    .card-header:has(.filter-group), .card-header:has(button) { flex-wrap: wrap; }
+    .card-header .tag-pill { flex: none; }
+    .card-header .card-title { min-width: 0; }
+    .card-header > .filter-group { flex: 1 1 100%; }
+    .player-controls > * { flex: 1 1 auto; }
+    .card.ahmed-card { padding: 0; height: min(600px, calc(100dvh - 96px)); min-height: 480px; border-radius: 26px; }
+}
+
+@media (max-width: 640px) {
+    /* كل صف في الجدول بيبقى كارت */
+    .table-wrap { overflow: visible; }
+    .data-table, #section-admin .data-table { display: block; min-width: 0; }
+    .data-table thead { display: none; }
+    .data-table tbody { display: grid; gap: 10px; }
+    .theme-3d .data-table tbody tr {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, .1);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, .04);
+    }
+    .data-table td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+    .data-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--mute-3d); direction: inherit; }
+    .data-table td:first-child::before { display: none; }
+    .data-table .select-input, .data-table .link-row { width: 100%; }
+
+    .theme-3d #attendanceTableBody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #attendanceTableBody td:first-child { grid-column: span 2; align-self: center; font-weight: 700; text-align: start; direction: inherit; }
+    #attendanceTableBody td:nth-child(2) { text-align: end; }
+    #attendanceTableBody td:nth-child(2)::before { display: none; }
+    #attendanceTableBody td[colspan] { grid-column: 1 / -1; }
+
+    .class-row { flex-wrap: wrap; }
+    .class-row .select-sm { flex: 1 1 100%; width: 100%; max-width: none; }
+    .request-actions { width: 100%; }
+    .request-actions .select-sm { flex: 1 1 100%; }
+    .request-actions button { flex: 1; }
+    .link-row { display: flex; gap: 8px; }
+    .link-row .text-input { flex: 1; }
+}
+
+@media (max-width: 820px) and (prefers-reduced-motion: reduce) {
+    .theme-3d .sidebar, html[dir] body.theme-3d .sidebar.open, .nav-scrim { transition: none; }
+}
